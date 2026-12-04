@@ -1,0 +1,17 @@
+# /etc/systemd/system/devops-labs.service
+# Runs the API with Gunicorn behind a Unix socket that Nginx proxies to.
+[Unit]
+Description=devops-labs Flask API (Gunicorn)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/devops-labs
+Environment=DATA_FILE=/opt/devops-labs/data/users.csv
+RuntimeDirectory=devops-labs
+ExecStart=/opt/devops-labs/.venv/bin/gunicorn --workers 1 --threads 4 --bind unix:/run/devops-labs/app.sock --umask 007 wsgi:app
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
