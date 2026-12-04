@@ -1,0 +1,22 @@
+services:
+  api:
+    build: .
+    image: devops-labs-api:local
+    ports:
+      - "8000:8000"
+    volumes:
+      - api-data:/app/data
+    restart: unless-stopped
+
+  web:
+    build: ./static-site
+    image: devops-labs-web:local
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  api-data:
